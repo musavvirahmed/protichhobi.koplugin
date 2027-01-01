@@ -1,31 +1,54 @@
 name: Device test
-description: Share what worked and what didn’t.
+description: Tell us how Protichhobi worked on your reader. Partial tests are welcome.
 title: '[Device test] '
 body:
-- type: markdown
-  attributes:
-    value: Keep links, codes, private photos, settings files and full logs out of reports.
-- type: input
-  attributes:
-    label: Device and firmware
-    description: Model, generation and firmware if known.
-  validations:
-    required: true
-- type: input
-  attributes:
-    label: KOReader and Protichhobi versions
-    description: See Album settings for the plugin version.
-  validations:
-    required: true
-- type: textarea
-  attributes:
-    label: Results
-    description: How did sync, styles, offline browsing and sleep work?
-  validations:
-    required: true
-- type: textarea
-  attributes:
-    label: Display and screenshots
-    description: Optional screenshot for layout or phone photo for ghosting.
-  validations:
-    required: false
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Protichhobi! Add your model and a short result to the title, e.g. **[Device test] Kobo Clara BW — sync worked, offline test pending**.
+
+        [Follow the quick test](https://github.com/musavvirahmed/protichhobi.koplugin/blob/main/CONTRIBUTING.md#quick-test) or report just the steps you tried. Successful tests help too.
+
+        **This report is public.** Leave out album links, codes, private photos, settings files and full logs.
+  - type: input
+    id: device
+    attributes:
+      label: Device and firmware
+      description: Include the model and generation. Add the firmware version if you know it.
+      placeholder: Kindle Paperwhite 4 (10th generation)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: KOReader and Protichhobi versions
+      description: Open About in KOReader. For the plugin, tap the center of a photo → Settings and look beside Album settings. Write “unknown” for any version you can’t find.
+      placeholder: KOReader 2026.07.02, Protichhobi v0.2.0
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How did the test go?
+      options:
+        - Everything I tried worked
+        - Something went wrong
+        - I couldn’t get started
+        - I’m unsure about the result
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: What did you try?
+      description: Fill in the lines you tried and delete the rest. If you got stuck, tell us where and what appeared on screen.
+      value: |
+        - Sync over Wi-Fi (how many photos loaded?) —
+        - Browse with the left and right edges —
+        - Compare styles (which ones?) —
+        - Reopen the gallery with Wi-Fi off —
+        - Put the reader to sleep and wake it —
+  - type: textarea
+    id: display
+    attributes:
+      label: Display notes or images (optional)
+      description: A screenshot can show clipped controls. A phone photo can show traces of the previous image. Check for private details before uploading.
+      placeholder: After switching from Ordered to Natural, I could still see the previous photo until I turned the page.
