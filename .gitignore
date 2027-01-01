@@ -1,0 +1,9 @@
+.dev/
+dist/
+.DS_Store
+*.log
+*.local.*
+protichhobi.json
+cache/
+*.zip
+__pycache__/
