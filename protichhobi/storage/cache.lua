@@ -1,5 +1,5 @@
 local json = require("rapidjson")
-local lfs = require("lfs")
+local lfs = require("libs/libkoreader-lfs")
 local Processor = require("protichhobi/image/processor")
 local Cache = {}
 Cache.__index = Cache
@@ -37,6 +37,13 @@ function Cache:manifest()
         end
         return m
     end
+end
+
+function Cache:cleanup()
+    local old = self:manifest()
+    -- A read failure doesn't mean every slot has been abandoned.
+    if old or not lfs.attributes(self.dir.."gallery.json") then self:sweep(old) end
+    return old
 end
 
 -- Delete only plugin-owned files after the committed manifest is known.

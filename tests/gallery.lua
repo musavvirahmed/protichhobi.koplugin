@@ -1,6 +1,7 @@
 -- Headless integration test. Real KOReader widgets, gestures, geometry and
 -- BlitBuffer. Replace platform UI, network and file locations with test doubles.
 local lfs = require("lfs")
+package.loaded["libs/libkoreader-lfs"] = lfs
 local fixture = require("tests/fixtures/album")
 local root = assert(arg[1],"Pass KOReader and koreader-base source trees")
 package.path = package.path..";"..root.."/frontend/?.lua;"..assert(arg[2]).."/?.lua"
@@ -13,10 +14,11 @@ assert(lfs.mkdir(dir.."/cache"))
 loaded.datastorage = {getSettingsDir=function() return dir end,getDataDir=function() return dir end}
 loaded.device = {
     hasKeys=function() return false end,
+    hasExitOptions=function() return true end,
     screen={getWidth=function() return 100 end,getHeight=function() return 120 end},
 }
-loaded["ffi/util"] = {}
-loaded.logger = {}
+loaded["ffi/util"] = {orderedPairs=pairs}
+loaded.logger = {warn=function() end}
 loaded.gettext = function(s) return s end
 loaded["ui/time"] = {}
 loaded.optmath = {}
@@ -63,6 +65,15 @@ end
 local plugin = dofile("main.lua"):new{ui={menu={registerToMainMenu=function() end}}}
 local menu = {}
 plugin:addToMainMenu(menu)
+local sorter = require("ui/menusorter")
+for _,kind in ipairs({"reader","filemanager"}) do
+    local order = require("ui/elements/"..kind.."_menu_order")
+    local items = {["KOMenu:menu_buttons"]={}, tools={}, setting={}}
+    plugin:addToMainMenu(items)
+    local sorted = sorter:sort(items,order)
+    local tools = assert(sorter:findById(sorted,"tools"))
+    assert(sorter:findById(tools,"protichhobi"))
+end
 local function open() menu.protichhobi.callback() end
 local function press(label)
     for _,row in ipairs(popup.buttons) do

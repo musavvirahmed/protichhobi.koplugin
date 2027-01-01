@@ -1,5 +1,6 @@
 local json = require("rapidjson")
 local lfs = require("lfs")
+package.loaded["libs/libkoreader-lfs"] = lfs
 local Photos = require("protichhobi/providers/googlephotos")
 local Client = require("protichhobi/network/client")
 local Processor = require("protichhobi/image/processor")

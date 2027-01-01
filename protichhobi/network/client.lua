@@ -11,7 +11,7 @@ function Client.album(url)
     if host == "photos.app.goo.gl" then
         return url:match("^https://photos%.app%.goo%.gl/[%w_-]+") ~= nil
     end
-    return host == "photos.google.com" and url:match("/share/[%w_-]+") ~= nil
+    return host == "photos.google.com" and url:match("^https://photos%.google%.com/share/[%w_-]+") ~= nil
 end
 
 function Client.image(url)

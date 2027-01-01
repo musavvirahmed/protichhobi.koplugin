@@ -50,7 +50,7 @@ function Plugin:init()
 end
 
 function Plugin:addToMainMenu(items)
-    items.protichhobi = {text="Protichhobi",callback=function()
+    items.protichhobi = {text="Protichhobi",sorting_hint="tools",callback=function()
         UIManager:nextTick(function() self:launch() end)
     end}
 end
@@ -58,11 +58,14 @@ end
 function Plugin:launch()
     local ok,err = pcall(function()
         local raw = Cache.read(configPath)
-        self.cfg = Config.parse(raw and json.decode(raw) or (not raw and {}))
+        if raw then
+            self.cfg = Config.parse(json.decode(raw))
+        else
+            self.cfg = Config.parse({})
+        end
         self.cache = Cache.new(DataStorage:getDataDir().."/cache/protichhobi")
         self.last = Cache.read(self.cache.dir.."position")
-        self.manifest = self.cache:manifest()
-        self.cache:sweep(self.manifest)
+        self.manifest = self.cache:cleanup()
     end)
     if not ok then return notice(explain(err)) end
     if self.cfg.album_url=="" then return self:editAlbum() end
@@ -213,7 +216,7 @@ function Plugin:sync()
                 "Syncing photos…\nTap to cancel.")
             self.busy = false
             if not ran or not done or not m then
-                pcall(cache.sweep,cache,cache:manifest())
+                pcall(cache.cleanup,cache)
                 if ran and not done then return notice("Sync cancelled.") end
                 return notice(err or "Sync failed. Check your network and try again.")
             end

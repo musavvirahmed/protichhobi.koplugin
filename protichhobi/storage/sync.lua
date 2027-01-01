@@ -1,6 +1,6 @@
 local Photos = require("protichhobi/providers/googlephotos")
 local Processor = require("protichhobi/image/processor")
-local lfs = require("lfs")
+local lfs = require("libs/libkoreader-lfs")
 local Sync = {}
 
 function Sync.select(items, cfg, previous, now)
@@ -31,8 +31,7 @@ end
 
 -- Only stage new slots here. The UI process publishes the manifest on success.
 function Sync.stage(cache, cfg, album, w, h, fetch, decode)
-    local old = cache:manifest()
-    cache:sweep(old)
+    local old = cache:cleanup()
     local reusable, previous, reserved = {}, {}, {}
     if old then
         for _,item in ipairs(old.items) do reserved[item.slot]=true end
@@ -51,7 +50,9 @@ function Sync.stage(cache, cfg, album, w, h, fetch, decode)
         local entry = reusable[photo.id]
         if not entry or entry.revision~=photo.revision or
             lfs.attributes(cache.dir..entry.slot..".gray","size")~=w*h then
-            while reserved[tostring(nextSlot)] do nextSlot=nextSlot+1 end
+            while reserved[tostring(nextSlot)] or lfs.attributes(cache.dir..nextSlot..".gray") do
+                nextSlot=nextSlot+1
+            end
             local slot = tostring(nextSlot)
             nextSlot = nextSlot+1
             local jpeg = Photos.download(photo,w,h,fetch)
