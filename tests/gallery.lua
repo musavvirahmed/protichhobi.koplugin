@@ -1,0 +1,119 @@
+-- Headless integration test. Real KOReader widgets, gestures, geometry and
+-- BlitBuffer. Replace platform UI, network and file locations with test doubles.
+local lfs = require("lfs")
+local fixture = require("tests/fixtures/album")
+local root = assert(arg[1],"Pass KOReader and koreader-base source trees")
+package.path = package.path..";"..root.."/frontend/?.lua;"..assert(arg[2]).."/?.lua"
+table.pack = table.pack or function(...) return {n=select("#",...),...} end
+local loaded = package.loaded
+local dir = os.tmpname()
+os.remove(dir)
+assert(lfs.mkdir(dir))
+assert(lfs.mkdir(dir.."/cache"))
+loaded.datastorage = {getSettingsDir=function() return dir end,getDataDir=function() return dir end}
+loaded.device = {
+    hasKeys=function() return false end,
+    screen={getWidth=function() return 100 end,getHeight=function() return 120 end},
+}
+loaded["ffi/util"] = {}
+loaded.logger = {}
+loaded.gettext = function(s) return s end
+loaded["ui/time"] = {}
+loaded.optmath = {}
+local online = true
+loaded["ui/network/manager"] = {
+    isConnected=function() return online end,
+    runWhenConnected=function(_,cb) if online then cb() end end,
+}
+local cancel = false
+loaded["ui/trapper"] = {
+    wrap=function(_,cb) cb() end,
+    dismissableRunInSubprocess=function(_,task)
+        if cancel then return false end
+        return true,task()
+    end,
+}
+local popup,shown,refresh
+local ui = {
+    nextTick=function(_,cb) cb() end,
+    show=function(_,widget,mode)
+        if mode then shown=widget refresh=mode else popup=widget end
+    end,
+    close=function(_,widget)
+        if widget==shown then widget:onCloseWidget() shown=nil else popup=nil end
+    end,
+    setDirty=function(_,widget,mode) assert(widget==shown) refresh=mode end,
+}
+loaded["ui/uimanager"] = ui
+for _,name in ipairs({"buttondialog","confirmbox","infomessage","inputdialog"}) do
+    loaded["ui/widget/"..name] = {new=function(_,obj)
+        obj.onShowKeyboard=function() end
+        obj.getInputText=function() return fixture.link end
+        return obj
+    end}
+end
+local Client = require("protichhobi/network/client")
+Client.fetch=function(_,url)
+    if url==fixture.link then return fixture.html({"a","b","c"}),url end
+    return "\255\216"..url:match("/pw/(%a)=")
+end
+require("protichhobi/image/processor").decode=function(bytes,w,h)
+    return bytes:sub(3):rep(w*h)
+end
+local plugin = dofile("main.lua"):new{ui={menu={registerToMainMenu=function() end}}}
+local menu = {}
+plugin:addToMainMenu(menu)
+local function open() menu.protichhobi.callback() end
+local function press(label)
+    for _,row in ipairs(popup.buttons) do
+        for _,button in ipairs(row) do
+            if button.text:find(label,1,true) then return button.callback() end
+        end
+    end
+    error("Missing control "..label)
+end
+local Event = require("ui/event")
+local function gesture(name,x)
+    assert(shown:handleEvent(Event:new("Gesture",{ges=name,pos={x=x,y=10}})))
+end
+open()
+press("Save")
+press("Sync now")
+assert(shown and shown.index==1 and refresh=="full",popup and popup.text)
+local BB = require("ffi/blitbuffer")
+local screen = BB.new(100,120,BB.TYPE_BB8)
+shown:paintTo(screen,0,0)
+screen:free()
+gesture("swipe",99)
+assert(shown.index==1)
+gesture("tap",1)
+assert(shown.index==3)
+refresh=nil
+gesture("tap",99)
+assert(shown.index==1 and refresh=="full")
+gesture("hold",50)
+press("Natural")
+assert(plugin.cfg.image_style=="natural")
+gesture("tap",50)
+press("Photos ·")
+press("5")
+assert(plugin.cfg.photo_count==5)
+cancel=true
+press("Sync now")
+assert(popup.text=="Sync cancelled." and shown.index==1)
+online=false
+gesture("tap",95)
+gesture("tap",50)
+press("Exit gallery")
+assert(not shown)
+open()
+assert(shown.index==2 and plugin.cfg.image_style=="natural")
+gesture("tap",50)
+press("Clear downloaded photos")
+popup.ok_callback()
+assert(not shown and not plugin.cache:manifest())
+assert(os.remove(dir.."/protichhobi.json"))
+assert(lfs.rmdir(dir.."/cache/protichhobi"))
+assert(lfs.rmdir(dir.."/cache"))
+assert(lfs.rmdir(dir))
+print("ok","KOReader gallery interaction and offline session")

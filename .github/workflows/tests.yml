@@ -1,0 +1,24 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  gallery:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LuaJIT and KOReader's JSON binding
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y luajit libluajit-5.1-dev lua-filesystem lua-socket
+          mkdir -p .dev/json .dev/koreader .dev/base
+          curl -fsSL https://codeload.github.com/NiLuJe/lua-rapidjson/tar.gz/e84973356255bde06a70ce6263a3a0ef5c8f4ad4 | tar xz --strip-components=1 -C .dev/json
+          g++ -O2 -std=c++14 -shared -fPIC -I/usr/include/luajit-2.1 -I.dev/json/rapidjson/include .dev/json/src/*.cpp -o .dev/rapidjson.so
+          curl -fsSL https://codeload.github.com/koreader/koreader/tar.gz/refs/tags/v2026.07.2 | tar xz --strip-components=1 -C .dev/koreader
+          curl -fsSL https://codeload.github.com/koreader/koreader-base/tar.gz/6e4bc81af4e04f78d81677a323a780a71b29702a | tar xz --strip-components=1 -C .dev/base
+      - name: Test without external album access
+        run: |
+          export LUA_CPATH='./.dev/?.so;;'
+          luajit tests/run.lua
+          luajit tests/gallery.lua .dev/koreader .dev/base
+          sh tools/package.sh
