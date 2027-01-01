@@ -32,6 +32,10 @@ function Gallery:paintTo(bb,x,y)
 end
 
 function Gallery:onGesture(ges)
+    -- Let KOReader's active screenshot widget check the diagonal and rate.
+    if (ges.ges=="two_finger_tap" or ges.ges=="swipe") and (ges.distance or ges.span) then
+        return false
+    end
     local owner = self.owner
     if ges.ges=="hold" then
         owner:choose("image_style")

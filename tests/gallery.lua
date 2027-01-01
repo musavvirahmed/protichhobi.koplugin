@@ -96,6 +96,33 @@ local BB = require("ffi/blitbuffer")
 local screen = BB.new(100,120,BB.TYPE_BB8)
 shown:paintTo(screen,0,0)
 screen:free()
+-- UIManager offers unconsumed events to KOReader's active screenshot widget.
+-- Exercise its real gesture matching without writing a device screenshot.
+loaded["ui/bidi"] = {}
+loaded["apps/filemanager/filemanagerutil"] = {}
+loaded.util = loaded.util or {}
+loaded.datastorage.getFullDataDir = function() return dir end
+loaded.device.hasKeyboard = function() return false end
+loaded.device.hasScreenKB = loaded.device.hasKeyboard
+loaded.device.isTouchDevice = function() return true end
+loaded.device.screen.scaleBySize = function() return 20 end
+loaded["ui/time"].s = function(n) return n end
+local shooter = require("ui/widget/screenshoter"):new{}
+local captures = 0
+shooter.onTapDiagonal = function() captures=captures+1 return true end
+shooter.onSwipeDiagonal = shooter.onTapDiagonal
+local function tryCapture(ges)
+    local event = Event:new("Gesture",ges)
+    if not shown:handleEvent(event) then shooter:handleEvent(event) end
+    assert(shown.index==1 and plugin.cfg.image_style=="ordered")
+end
+tryCapture{ges="two_finger_tap",span=150,time=2}
+assert(captures==1,"Gallery blocked the screenshot tap")
+tryCapture{ges="swipe",distance=150,time=4}
+assert(captures==2,"Gallery blocked the screenshot swipe")
+tryCapture{ges="swipe",distance=50,time=6}
+tryCapture{ges="two_finger_tap",span=50,time=8}
+assert(captures==2,"Short gestures should not take screenshots")
 gesture("swipe",99)
 assert(shown.index==1)
 gesture("tap",1)

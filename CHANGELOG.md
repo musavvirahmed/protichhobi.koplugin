@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- KOReader's opposite-corner tap and diagonal swipe can now capture a fullscreen photo without opening the gallery controls.
+
 ## 0.1.0
 
 - First regular release for Paperwhite 4 with KOReader 2026.07.02.

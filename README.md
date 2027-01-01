@@ -1,54 +1,36 @@
 # Protichhobi · প্রতিচ্ছবি
 
-Protichhobi turns a shared Google Photos album into a fullscreen, tap-controlled gallery in KOReader. Choose five or ten photographs, sync once over Wi-Fi and browse offline. All processing happens on the reader.
+Turn your Kindle into a photo frame with a shared Google Photos album. Sync over Wi-Fi, then browse offline in KOReader. Choose a limit of 5 or 10 photos.
 
-**v0.1.0 for Kindle Paperwhite 4 and KOReader 2026.07.02.** Tested on the desktop against KOReader v2026.07.2 sources. Offline browsing and the four-style preview grid were confirmed on a Paperwhite 4 during alpha testing. Tap the center of a photo and open **Settings** to see the installed version.
+**[Download v0.1.1](https://github.com/musavvirahmed/protichhobi.koplugin/releases/tag/v0.1.1)** · [Installation](docs/installation.md) · [Troubleshooting](docs/troubleshooting.md) · [Changelog](CHANGELOG.md)
 
-[Download v0.1.0](https://github.com/musavvirahmed/protichhobi.koplugin/releases/tag/v0.1.0) · [Installation](docs/installation.md) · [Troubleshooting](docs/troubleshooting.md)
+<table>
+  <tr>
+    <td width="33%" valign="top"><a href="docs/images/gallery.gif"><img src="docs/images/gallery.gif" alt="Browsing from a lotus field to a boatman, then switching from Photographic to Ordered and Natural"></a><br><sub>Tap either edge to browse.</sub></td>
+    <td width="33%" valign="top"><a href="docs/images/controls.png"><img src="docs/images/controls.png" alt="Four previews of the boatman with Photographic selected"></a><br><sub>Tap the center to compare styles.</sub></td>
+    <td width="33%" valign="top"><a href="docs/images/settings.png"><img src="docs/images/settings.png" alt="Album settings with album order, a ten-photo limit and manual sync"></a><br><sub>Choose what to sync and when.</sub></td>
+  </tr>
+</table>
 
-## First gallery
+## One photo, four e-ink styles
 
-1. Extract the release ZIP into `koreader/plugins/` and restart KOReader.
-2. Open **Tools → Protichhobi**, enter only the code following `photos.app.goo.gl/` or paste a full shared link and tap **Save**. You can also use the [USB configuration](docs/installation.md#usb-configuration).
-3. Choose **Sync now**. During a sync, tapping the progress message cancels the operation.
-4. Tap the left or right edge to browse. Tap the center for controls or hold the photo to change image style.
+Look at the ripples behind the boatman in this photo from Bangladesh. Select a crop to open the full Kindle screenshot.
 
-| Style | Rendering |
-| --- | --- |
-| Newsprint | Two-tone Floyd–Steinberg dithering with a midtone lift. |
-| Photographic | Error diffusion across 16 gray levels. Try this for portraits. |
-| Ordered | A regular 8 × 8 Bayer texture in black and white. Default for new setups. |
-| Natural | Contrast-adjusted grayscale without software dithering. |
+| Ordered | Newsprint | Photographic | Natural |
+| :---: | :---: | :---: | :---: |
+| [![Regular dot pattern](docs/images/ordered-detail.png)](docs/images/ordered.png) | [![Black and white stippling](docs/images/newsprint-detail.png)](docs/images/newsprint.png) | [![Portrait in 16 shades of gray](docs/images/photographic-detail.png)](docs/images/photographic.png) | [![Smooth grayscale portrait](docs/images/natural-detail.png)](docs/images/natural.png) |
 
-The gallery fills the current viewport by cropping the center. A full refresh is requested on each change. Photos loop in both directions. Exit through the center menu to remember your place. The normal KOReader sleep settings still apply.
+## Getting started
 
-## How sync works
+1. Exit KOReader. Extract the release ZIP into `koreader/plugins/` and restart KOReader.
+2. Open **Tools → Protichhobi**. Enter the code after `photos.app.goo.gl/` or paste the full album link, then tap **Save**.
+3. Connect to Wi-Fi and tap **Sync now**. The gallery opens when the photos are ready.
+4. Hold a photo and tap a preview to apply that style to the whole gallery. Tap the center and choose **Exit gallery** to save your place.
 
-The Google Photos [Library API no longer supports shared albums](https://developers.google.com/photos/support/updates). The provider reads the public album page without a Google login. This is an unofficial integration that can break when Google changes the page or requires sign-in. Pagination uses the same public web interface. The protocol is also documented by [download-google-photos](https://github.com/simonmiddleton/download-google-photos).
+## Good to know
 
-The plugin checks the listing against the album count, downloads only selected renditions and builds a replacement gallery in separate slots. It publishes the new manifest after processing succeeds. An incomplete listing or failed download leaves the prior gallery in place. A recognized empty album prompts for confirmation. Removing a photo from Google takes effect on the next successful sync. If Google changes a photo without changing its revision metadata, clear the local cache and sync again.
+Tested on a Kindle Paperwhite 4 with KOReader 2026.07.02.
 
-The default sync is manual. Automatic sync runs only when opening an existing gallery with Wi-Fi connected. Daily mode checks for 24 hours since the last success. There is no background polling. Large albums are limited to 100 pages and 20,000 items. Multi-page retrieval has been tested with fixtures only. Use a photo-only album for this release.
+Protichhobi reads the shared album without a Google login. Changes to Google's sharing page can interrupt sync. **Keep the link private.** Anyone with it may see the album, and your Kindle stores the link and photos unencrypted.
 
-## Privacy and storage
-
-Treat the shared link as a password. Anyone with the link may be able to see the album. Keep it out of bug reports. The JSON file and local image cache are unencrypted. Turning off sharing does not remotely erase a downloaded gallery. Clear downloaded photos on the device before handing it to someone else.
-
-The plugin connects directly to Google and checks the certificate chain and hostname. The four GTS roots in `protichhobi/network/gts.pem` come from [Google Trust Services](https://pki.goog/roots.pem). There is no telemetry or companion server.
-
-The cache keeps two screen-sized grayscale buffers per photo for offline restyling. Ten photos take approximately 30 MiB at 1072 × 1448. Allow at least 70 MiB free for a complete replacement. KOReader's global cache cleanup also removes these photos.
-
-## Development
-
-Use LuaJIT, LuaFileSystem, LuaSocket and KOReader's rapidjson binding. The [CI workflow](.github/workflows/tests.yml) pins the KOReader and base sources. From the repository root, run
-
-```sh
-luajit tests/run.lua
-luajit tests/gallery.lua /path/to/koreader /path/to/koreader-base
-sh tools/package.sh
-luajit tools/compare-presets.lua > dist/presets.html
-```
-
-The interaction suite loads KOReader's menu sorter, input container and BlitBuffer. It replaces the screen, networking, subprocess and dialogs with test doubles. CI uses synthetic album data. The comparison sheet is a synthetic tonal target processed by the same Lua functions used on the reader.
-
-The processing experiments draw on [eink-image](https://docs.rs/crate/eink-image/latest/source/README.md) and [Adafruit's e-ink guide](https://learn.adafruit.com/preparing-graphics-for-e-ink-displays).
+[USB setup](docs/installation.md#usb-configuration) · [Sync, privacy and storage](docs/gallery.md) · [Development](docs/development.md)
