@@ -51,4 +51,4 @@ Protichhobi reads the shared album page, so changes to Google Photos can interru
 
 ## Credits
 
-*Protichhobi* means “reflection” in Bengali. Created by [Musavvir Ahmed (@musavvirahmed)](https://github.com/musavvirahmed) with help from OpenAI Codex on code, tests and documentation.
+*Protichhobi* means “reflection” in Bengali. Created by [@musavvirahmed](https://github.com/musavvirahmed) with help of OpenAI Codex.
