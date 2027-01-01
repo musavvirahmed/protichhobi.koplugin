@@ -1,6 +1,6 @@
 # Development
 
-Use LuaJIT, LuaFileSystem, LuaSocket and KOReader's rapidjson binding. The [CI workflow](../.github/workflows/tests.yml) pins the KOReader and base sources. From the repository root, run
+Use LuaJIT, LuaFileSystem, LuaSocket and KOReader’s rapidjson binding. See [CI](../.github/workflows/tests.yml) for pinned sources. Run from the repo root.
 
 ```sh
 luajit tests/run.lua
@@ -9,6 +9,6 @@ sh tools/package.sh
 luajit tools/compare-presets.lua > dist/presets.html
 ```
 
-The interaction suite loads KOReader's menu sorter, input container and BlitBuffer. It replaces the screen, networking, subprocess and dialogs with test doubles. CI uses synthetic album data. The comparison sheet is a synthetic tonal target processed by the same Lua functions used on the reader.
+Tests use KOReader widgets and buffers with simulated devices and albums. Keep fixtures synthetic. Include a regression test for bug fixes when possible.
 
-The processing experiments draw on [eink-image](https://docs.rs/crate/eink-image/latest/source/README.md) and [Adafruit's e-ink guide](https://learn.adafruit.com/preparing-graphics-for-e-ink-displays).
+The ZIP and style comparison sheet land in `dist/`. Code contributions use [AGPL-3.0-only](../LICENSE).

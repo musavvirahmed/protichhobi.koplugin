@@ -1,38 +1,37 @@
 name: Bug report
-description: Describe a reproducible problem or crash.
+description: Report a crash or bug.
 title: '[Bug report] '
 body:
 - type: markdown
   attributes:
-    value: '**Public report.** Never include album links, codes, settings files, private photos or full logs. [Read
-      the testing guide](https://github.com/musavvirahmed/protichhobi.koplugin/blob/main/CONTRIBUTING.md).'
+    value: Keep links, codes, private photos, settings files and full logs out of reports.
 - type: input
   attributes:
     label: Device and firmware
-    description: Model, generation and firmware if known
+    description: Model, generation and firmware if known.
   validations:
     required: true
 - type: input
   attributes:
     label: KOReader and Protichhobi versions
-    description: Find the plugin version in Album settings. If unavailable, enter unknown.
+    description: See Album settings for the plugin version.
   validations:
     required: true
 - type: textarea
   attributes:
     label: Steps to reproduce
-    description: Include Wi-Fi state, album size and settings. Omit the share code.
+    description: Include Wi-Fi state and album size.
   validations:
     required: true
 - type: textarea
   attributes:
     label: Expected and actual result
-    description: What did you expect? What happened instead?
+    description: What differed?
   validations:
     required: true
 - type: textarea
   attributes:
     label: Evidence
-    description: Optional redacted screenshot, screen photo or short error excerpt.
+    description: Optional redacted screenshot or error excerpt.
   validations:
     required: false

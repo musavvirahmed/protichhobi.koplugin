@@ -1,33 +1,31 @@
 name: Device test
-description: Tell us what worked on your reader, even if everything passed.
+description: Share what worked and what didn’t.
 title: '[Device test] '
 body:
 - type: markdown
   attributes:
-    value: '**Public report.** Never include album links, codes, settings files, private photos or full logs. [Read
-      the testing guide](https://github.com/musavvirahmed/protichhobi.koplugin/blob/main/CONTRIBUTING.md).'
+    value: Keep links, codes, private photos, settings files and full logs out of reports.
 - type: input
   attributes:
     label: Device and firmware
-    description: Model, generation and firmware if known
+    description: Model, generation and firmware if known.
   validations:
     required: true
 - type: input
   attributes:
     label: KOReader and Protichhobi versions
-    description: Find the plugin version in Album settings. If unavailable, enter unknown.
+    description: See Album settings for the plugin version.
   validations:
     required: true
 - type: textarea
   attributes:
     label: Results
-    description: Which of sync, tapping, styles, offline use and sleep did you try? Include successes and failures.
+    description: How did sync, styles, offline browsing and sleep work?
   validations:
     required: true
 - type: textarea
   attributes:
     label: Display and screenshots
-    description: Which style looked best? Optionally attach a redacted screenshot for layout or a phone photo for
-      ghosting.
+    description: Optional screenshot for layout or phone photo for ghosting.
   validations:
     required: false

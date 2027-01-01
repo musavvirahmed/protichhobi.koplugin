@@ -1,32 +1,30 @@
-# Gallery and sync
+# Gallery
 
-## Image styles
+Tap either edge to browse. Tap the center or hold a photo to compare styles. Your choice applies to the whole gallery.
 
-| Style | Rendering |
+| Style | Look |
 | --- | --- |
-| Newsprint | Two-tone Floyd–Steinberg dithering with a midtone lift. |
-| Photographic | Error diffusion across 16 gray levels. Try this for portraits. |
-| Ordered | A regular 8 × 8 Bayer texture in black and white. Default for new setups. |
-| Natural | Contrast-adjusted grayscale without software dithering. |
+| Ordered (default) | Regular dots in an 8 × 8 pattern |
+| Newsprint | Black and white stippling |
+| Photographic | 16 shades of gray |
+| Natural | Smooth grayscale |
 
-The gallery fills the current viewport by cropping the center. A full refresh is requested on each change. Photos loop in both directions. Exit through the center menu to remember your place. The normal KOReader sleep settings still apply.
+Photos fill the screen with a center crop. Each change requests a full refresh. **Exit gallery** saves your place.
 
-To check the installed version, tap the center of a photo and open **Settings**.
+For a screenshot on supported devices, tap opposite corners together or swipe diagonally.
 
-## How sync works
+## Sync
 
-To cancel a sync, tap the progress message.
+- **Manual** (default) runs when you tap **Sync now**.
+- **On launch** checks an existing gallery when Wi-Fi is connected.
+- **Daily** checks on launch after 24 hours. No background polling.
 
-The Google Photos [Library API no longer supports shared albums](https://developers.google.com/photos/support/updates). The provider reads the public album page without a Google login. This is an unofficial integration that can break when Google changes the page or requires sign-in. Pagination uses the same public web interface. The protocol is also documented by [download-google-photos](https://github.com/simonmiddleton/download-google-photos).
+Tap the progress message to cancel. Failed or cancelled syncs keep your gallery. Successful syncs remove missing photos. An empty album asks before clearing. If an edit is missing, clear the cache and sync again.
 
-The plugin checks the listing against the album count, downloads only selected renditions and builds a replacement gallery in separate slots. It publishes the new manifest after processing succeeds. An incomplete listing or failed download leaves the prior gallery in place. A recognized empty album prompts for confirmation. Removing a photo from Google takes effect on the next successful sync. If Google changes a photo without changing its revision metadata, clear the local cache and sync again.
+Google [retired its shared-album API](https://developers.google.com/photos/support/updates). Protichhobi reads the shared page, so page changes can break sync. Use photo-only albums. Limits are 100 pages and 20,000 items. Multi-page tests use simulated data.
 
-The default sync is manual. Automatic sync runs only when opening an existing gallery with Wi-Fi connected. Daily mode checks for 24 hours since the last success. There is no background polling. Large albums are limited to 100 pages and 20,000 items. Multi-page retrieval has been tested with fixtures only. Use a photo-only album for this release.
+## Storage
 
-## Privacy and storage
+Ten photos take about 30 MiB at 1072 × 1448. Allow 70 MiB for a full replacement. Each photo has a grayscale copy for offline styling and a display copy.
 
-Treat the shared link as a password. Anyone with the link may be able to see the album. Keep it out of bug reports. The JSON file and local image cache are unencrypted. Turning off sharing does not remotely erase a downloaded gallery. Clear downloaded photos on the device before handing it to someone else.
-
-The plugin connects directly to Google and checks the certificate chain and hostname. The four GTS roots in [gts.pem](../protichhobi/network/gts.pem) come from [Google Trust Services](https://pki.goog/roots.pem). There is no telemetry or companion server.
-
-The cache keeps two screen-sized grayscale buffers per photo for offline restyling. Ten photos take approximately 30 MiB at 1072 × 1448. Allow at least 70 MiB free for a complete replacement. KOReader's global cache cleanup also removes these photos.
+The link and photos are unencrypted. Disabling sharing leaves downloads intact. Use **Settings → Clear downloaded photos** to remove them. Clearing KOReader’s cache also removes them.

@@ -1,18 +1,15 @@
-# Install on a Kindle Paperwhite 4
+# Install on Kindle
 
-1. Exit KOReader. Connect the Kindle over USB.
-2. Download **protichhobi-v0.2.0.zip** from the [release assets](https://github.com/musavvirahmed/protichhobi.koplugin/releases/tag/v0.2.0). GitHub's automatic source archives have a different folder layout.
-3. Extract the ZIP and copy the **protichhobi.koplugin** folder into the existing **koreader/plugins** directory. Verify that `koreader/plugins/protichhobi.koplugin/main.lua` exists.
-4. Optionally add the settings file below. Eject the Kindle and start KOReader.
-5. In the top menu, tap the tools icon and choose **Protichhobi**. If prompted, type just the case-sensitive code after `photos.app.goo.gl/` or paste your full share URL and save. Tap **Sync now** with Wi-Fi enabled.
+1. [Download the plugin ZIP](https://github.com/musavvirahmed/protichhobi.koplugin/releases/download/v0.2.0/protichhobi-v0.2.0.zip). Exit KOReader and connect via USB.
+2. Extract into `koreader/plugins/`. Check for `koreader/plugins/protichhobi.koplugin/main.lua`.
+3. Eject and restart KOReader. Open **Tools → Protichhobi**.
+4. Enter the case-sensitive code after `photos.app.goo.gl/` or paste the full link. Tap **Save**, then **Sync now** over Wi-Fi.
 
-## Upgrading from the 0.1 series
-
-Replace only the plugin folder and restart KOReader. Tap the center of a photo and open **Settings**. The heading should read **Album settings · v0.2.0**. Your saved album, offline cache and style are preserved. Tap the center to compare four crops of the current photo. The active style has a dark caption. Select a preview to apply it to the gallery. Use **Settings** for album, sync and storage controls.
+**Upgrading?** Replace only the plugin folder. Settings and photos carry over. Check the version under **Settings**.
 
 ## USB configuration
 
-With KOReader closed, create `koreader/settings/protichhobi.json` as a plain UTF-8 text file. Replace the example with your own link. Only the album URL is required.
+To skip typing, close KOReader and save this as `koreader/settings/protichhobi.json` in UTF-8. Replace the example link. Only `album_url` is required.
 
 ```json
 {
@@ -32,17 +29,8 @@ With KOReader closed, create `koreader/settings/protichhobi.json` as a plain UTF
 | sync_mode | manual, launch, daily |
 | image_style | newsprint, photographic, ordered, natural |
 
-Use **Newly discovered** to prioritize photos first seen during the latest sync. Google does not reliably expose the date a photo joined a shared album. The first sync uses album order to break ties. **Newest photographed** uses the photo timestamp. **Random** draws a new selection on sync. Count and selection changes take effect at the next sync. Styles apply immediately to the displayed photo and on first view to other photos.
+Count and selection apply on the next sync. `taken` sorts by photo date. `discovered` uses first sync date, breaking ties in album order. `random` reshuffles each sync.
 
-## First device test
+## Uninstall
 
-Use a small non-sensitive album. Try a portrait, a wide landscape and a low-light photograph.
-
-- Sync five photographs and check cropping, orientation, shadows and highlights.
-- Hold the same image to compare Newsprint and Photographic. Check the amount of ghosting after several taps.
-- Turn off Wi-Fi. Exit and reopen the gallery. Verify the last image, both wraparound directions and normal sleep/resume.
-- Reconnect, remove a test photo from the shared album and sync again. Check that the removed photo disappears. Tap during another sync to check cancellation.
-
-## Upgrade or uninstall
-
-Exit KOReader and replace only the plugin folder to upgrade. Settings and cached photos live separately. To uninstall completely, remove the plugin folder, `koreader/settings/protichhobi.json` and `koreader/cache/protichhobi/` while KOReader is closed.
+Close KOReader and remove the plugin folder. To erase local data too, delete `koreader/settings/protichhobi.json` and `koreader/cache/protichhobi/`.

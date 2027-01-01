@@ -1,7 +1,7 @@
 # Security reports
 
-Please report issues affecting the latest release privately. In GitHub's **Security** tab, choose **Report a vulnerability** if available. If the button is missing, open an issue titled “Private reporting request” asking [@musavvirahmed](https://github.com/musavvirahmed) to arrange a private channel. Leave out all details until that channel is available.
+Use **Security → Report a vulnerability** on GitHub. If unavailable, open an issue titled “Private reporting request” with **no details**.
 
-Include the affected versions, impact and reproduction steps using synthetic data. Never include a real album link, a share code, credentials or private photos. Avoid public issues and pull requests with exploit details.
+In private, include affected versions, impact and steps using test data. Never send real album links, codes or credentials.
 
-If a link is exposed, disable link sharing in Google Photos and create a new link if needed. Clear downloaded photos on any device that should no longer have a copy. Changing the link cannot recall existing downloads.
+Exposed a link? Disable sharing in Google Photos and create a new link. Existing downloads remain on devices until cleared.

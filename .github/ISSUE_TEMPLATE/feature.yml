@@ -1,20 +1,19 @@
 name: Feature request
-description: Describe a change that would improve your gallery.
+description: Suggest an improvement.
 title: '[Feature request] '
 body:
 - type: markdown
   attributes:
-    value: '**Public report.** Never include album links, codes, settings files, private photos or full logs. [Read
-      the testing guide](https://github.com/musavvirahmed/protichhobi.koplugin/blob/main/CONTRIBUTING.md).'
+    value: Keep links, codes, private photos, settings files and full logs out of reports.
 - type: textarea
   attributes:
     label: Problem
-    description: What are you trying to do on your reader?
+    description: What are you trying to do?
   validations:
     required: true
 - type: textarea
   attributes:
     label: Proposed change
-    description: How would you like it to work?
+    description: What would help?
   validations:
     required: true
