@@ -16,6 +16,7 @@ local Cache = require("protichhobi/storage/cache")
 local Sync = require("protichhobi/storage/sync")
 local Client = require("protichhobi/network/client")
 
+local previews = require("protichhobi/previews")
 local Plugin = WidgetContainer:extend{name="protichhobi"}
 local Screen = Device.screen
 local configPath = DataStorage:getSettingsDir().."/protichhobi.json"
@@ -31,17 +32,28 @@ local function explain(err)
     return "Could not complete the operation. Check your settings and free space."
 end
 
-local function dialog(title, rows)
+local function dialog(title, rows, owner)
     local widget
     local buttons = {}
     for i,row in ipairs(rows) do
-        local action = row[2]
-        buttons[i] = {{text=row[1],callback=function()
-            UIManager:close(widget)
-            if action then action() end
-        end}}
+        buttons[i] = {}
+        for j,cell in ipairs(type(row[1])=="table" and row or {row}) do
+            local action = cell[2]
+            buttons[i][j] = {
+                text=cell[1], id=cell.id, height=cell.height, font_bold=cell.bold or false,
+                font_size=cell.id and 18 or 20, align="center",
+                callback=function()
+                    UIManager:close(widget)
+                    if action then action() end
+                end,
+            }
+        end
     end
-    widget = ButtonDialog:new{title=title,buttons=buttons}
+    widget = ButtonDialog:new{title=title,buttons=buttons,width_factor=0.84,
+        use_info_style=false,title_align="center"}
+    if owner and owner.gallery and widget.getButtonById then
+        previews(widget,owner,Config.options.image_style)
+    end
     UIManager:show(widget)
 end
 
@@ -116,21 +128,29 @@ end
 
 function Plugin:editAlbum()
     local input
+    local actions = {
+        {text="Cancel",callback=function() UIManager:close(input) end},
+        {text="Clear",callback=function() input:setInputText("") end},
+    }
+    if Device.hasClipboard and Device:hasClipboard() then
+        actions[#actions+1] = {text="Paste",callback=function()
+            input:setInputText(Device.input.getClipboardText() or "")
+        end}
+    end
+    actions[#actions+1] = {text="Save",is_enter_default=true,callback=function()
+        local url = Config.link(input:getInputText())
+        if not url then return notice("Enter just the album code or a Google Photos share link.") end
+        if not self:save("album_url",url) then return end
+        UIManager:close(input)
+        if self.gallery and self.manifest.album~=sha256(url) then self.gallery:onClose() end
+        self:controls()
+    end}
     input = InputDialog:new{
-        title="Google Photos shared album",
-        input=self.cfg.album_url,
-        input_hint="https://photos.app.goo.gl/…",
-        buttons={{
-            {text="Cancel",callback=function() UIManager:close(input) end},
-            {text="Save",is_enter_default=true,callback=function()
-                local url = input:getInputText():match("^%s*(.-)%s*$")
-                if not Client.album(url) then return notice("Enter a Google Photos shared album link.") end
-                if not self:save("album_url",url) then return end
-                UIManager:close(input)
-                if self.gallery and self.manifest.album~=sha256(url) then self.gallery:onClose() end
-                self:controls()
-            end},
-        }},
+        title="Google Photos album",
+        description="Type only the code after photos.app.goo.gl/ or paste the full link.",
+        input=Config.editable(self.cfg.album_url),
+        input_hint="Album code",
+        buttons={actions},
     }
     UIManager:show(input)
     input:onShowKeyboard()
@@ -141,25 +161,49 @@ local labels = {
 }
 
 function Plugin:choose(key)
+    if key=="image_style" then return self:controls() end
     local rows = {}
     for _,pair in ipairs(Config.options[key]) do
         local value = pair[1]
         rows[#rows+1] = {(self.cfg[key]==value and "✓ " or "")..pair[2], function()
             if not self:save(key,value) then return end
-            if key=="image_style" and self.gallery then self:display(self.gallery.index)
-            else self:controls() end
+            self:settings()
         end}
     end
-    rows[#rows+1] = {"Back",function() self:controls() end}
+    rows[#rows+1] = {"Back",function() self:settings() end}
     dialog(labels[key],rows)
 end
 
 function Plugin:controls()
-    local rows = {
-        {"Sync now",function() self:sync() end},
-        {"Change album link",function() self:editAlbum() end},
-    }
-    for _,key in ipairs({"image_style","selection","photo_count","sync_mode"}) do
+    local title = "Protichhobi"
+    local rows = {{},{}}
+    local height
+    if self.gallery then
+        title = title..string.format("    %02d / %02d",self.gallery.index,#self.manifest.items)
+        height = math.floor(math.min(Screen:getWidth(),Screen:getHeight())*0.215)
+    end
+    for i,pair in ipairs(Config.options.image_style) do
+        local style = pair[1]
+        local active = self.cfg.image_style==style
+        local row = rows[math.ceil(i/2)]
+        row[#row+1] = {(active and "✓ " or "")..pair[2],function()
+            if not self:save("image_style",style) then return end
+            if self.gallery then self:display(self.gallery.index) else self:controls() end
+        end, id=style, height=height, bold=active}
+    end
+    rows[3] = {{"Sync now",function() self:sync() end,bold=true},
+               {"Settings",function() self:settings() end}}
+    if self.gallery then
+        rows[4] = {{"Back to photo"},{"Exit gallery",function() self.gallery:onClose() end}}
+    else
+        rows[4] = {{"Change album",function() self:editAlbum() end},{"Close"}}
+    end
+    dialog(title,rows,self)
+end
+
+function Plugin:settings()
+    local rows = {{"Change album link",function() self:editAlbum() end}}
+    for _,key in ipairs({"selection","photo_count","sync_mode"}) do
         for _,pair in ipairs(Config.options[key]) do
             if pair[1]==self.cfg[key] then
                 rows[#rows+1] = {labels[key].." · "..pair[2],function() self:choose(key) end}
@@ -174,13 +218,8 @@ function Plugin:controls()
             })
         end}
     end
-    if self.gallery then
-        rows[#rows+1] = {"Return to photo"}
-        rows[#rows+1] = {"Exit gallery",function() self.gallery:onClose() end}
-    else
-        rows[#rows+1] = {"Close"}
-    end
-    dialog("Protichhobi",rows)
+    rows[#rows+1] = {"Back",function() self:controls() end,bold=true}
+    dialog("Album settings",rows)
 end
 
 function Plugin:publish(m)

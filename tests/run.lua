@@ -29,6 +29,18 @@ test("valid settings and allowed origins",function()
     assert(not Client.matches("photos.app.goo.gl",{"*.goo.gl"}))
 end)
 
+test("short code entry preserves case, pasted links and existing preferences",function()
+    local link = "https://photos.app.goo.gl/AbC-123_x"
+    assert(Config.link("  AbC-123_x  ")==link)
+    assert(Config.link("photos.app.goo.gl/AbC-123_x")==link)
+    assert(Config.editable(link)=="AbC-123_x")
+    assert(Config.link(fixture.link)==fixture.link)
+    assert(not Config.link("https://example.com/album"))
+    assert(not Config.link("  ") and not Config.link("a b"))
+    assert(Config.parse({}).image_style=="ordered")
+    assert(Config.parse({image_style="newsprint"}).image_style=="newsprint")
+end)
+
 test("empty, malformed, incomplete and duplicate listings",function()
     local function list(html)
         return Photos.list(fixture.link,function() return html,fixture.link end)

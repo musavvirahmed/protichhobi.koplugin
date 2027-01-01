@@ -103,12 +103,29 @@ refresh=nil
 gesture("tap",99)
 assert(shown.index==1 and refresh=="full")
 gesture("hold",50)
+assert(#popup.buttons==4 and #popup.buttons[1]==2 and plugin.cfg.image_style=="ordered")
+local boxes = {}
+local fake = {getButtonById=function(_,id)
+    local box = {dimen={w=90,h=70}, {getSize=function() return {w=32,h=15} end,paintTo=function() end}}
+    boxes[id]=box
+    return {label_container=box}
+end}
+require("protichhobi/previews")(fake,plugin,require("protichhobi/config").options.image_style)
+for id,box in pairs(boxes) do
+    local tile = BB.new(100,80,BB.TYPE_BB8)
+    tile:fill(BB.COLOR_WHITE)
+    box:paintTo(tile,5,5)
+    assert(BB.tostring(tile):byte(100*74+90)==(id=="ordered" and 0 or 255))
+    tile:free()
+end
 press("Natural")
 assert(plugin.cfg.image_style=="natural")
 gesture("tap",50)
+press("Settings")
 press("Photos ·")
 press("5")
 assert(plugin.cfg.photo_count==5)
+press("Back")
 cancel=true
 press("Sync now")
 assert(popup.text=="Sync cancelled." and shown.index==1)
@@ -120,6 +137,7 @@ assert(not shown)
 open()
 assert(shown.index==2 and plugin.cfg.image_style=="natural")
 gesture("tap",50)
+press("Settings")
 press("Clear downloaded photos")
 popup.ok_callback()
 assert(not shown and not plugin.cache:manifest())

@@ -2,22 +2,22 @@
 
 Protichhobi turns a shared Google Photos album into a fullscreen, tap-controlled gallery in KOReader. Choose five or ten photographs, sync once over Wi-Fi and browse offline. All processing happens on the reader.
 
-**Alpha for Kindle Paperwhite 4 and KOReader 2026.07.02.** Tested on the desktop against KOReader v2026.07.2 sources. Kindle validation is pending.
+**Alpha for Kindle Paperwhite 4 and KOReader 2026.07.02.** Tested on the desktop against KOReader v2026.07.2 sources. Offline browsing was confirmed on a Paperwhite 4 in alpha 1. The updated menu awaits device testing.
 
-[Download the alpha](https://github.com/musavvirahmed/protichhobi.koplugin/releases/tag/v0.1.0-alpha.1) · [Installation](docs/installation.md) · [Troubleshooting](docs/troubleshooting.md)
+[Download the alpha](https://github.com/musavvirahmed/protichhobi.koplugin/releases/tag/v0.1.0-alpha.2) · [Installation](docs/installation.md) · [Troubleshooting](docs/troubleshooting.md)
 
 ## First gallery
 
 1. Extract the release ZIP into `koreader/plugins/` and restart KOReader.
-2. Open **Tools → Protichhobi**, enter a link-shared Google Photos album and tap **Save**. You can also use the [USB configuration](docs/installation.md#usb-configuration).
+2. Open **Tools → Protichhobi**, enter only the code following `photos.app.goo.gl/` or paste a full shared link and tap **Save**. You can also use the [USB configuration](docs/installation.md#usb-configuration).
 3. Choose **Sync now**. During a sync, tapping the progress message cancels the operation.
 4. Tap the left or right edge to browse. Tap the center for controls or hold the photo to change image style.
 
 | Style | Rendering |
 | --- | --- |
-| Newsprint | Two-tone Floyd–Steinberg dithering with a midtone lift. Default. |
+| Newsprint | Two-tone Floyd–Steinberg dithering with a midtone lift. |
 | Photographic | Error diffusion across 16 gray levels. Try this for portraits. |
-| Ordered | A regular 8 × 8 Bayer texture in black and white. |
+| Ordered | A regular 8 × 8 Bayer texture in black and white. Default for new setups. |
 | Natural | Contrast-adjusted grayscale without software dithering. |
 
 The gallery fills the current viewport by cropping the center. A full refresh is requested on each change. Photos loop in both directions. Exit through the center menu to remember your place. The normal KOReader sleep settings still apply.

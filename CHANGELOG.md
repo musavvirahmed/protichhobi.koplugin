@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-alpha.2
+
+- Enter only the case-sensitive code after `photos.app.goo.gl/`. Full links still work.
+- Compare four locally rendered crops of the current photo. Tap one to apply that style.
+- Ordered is the default for new setups. Existing albums, styles and cached photos carry over.
+- Find album and storage controls under Settings.
+
 ## 0.1.0-alpha.1
 
 First private test build for Paperwhite 4 and KOReader 2026.07.02.

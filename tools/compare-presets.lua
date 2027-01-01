@@ -46,7 +46,7 @@ figure{margin:0}figcaption{margin-top:8px}p{line-height:1.55}
 <header><small>PROTICHHOBI &nbsp; / &nbsp; 01</small><h1>Four ways to print light</h1>
 <p>Compare texture in the sky, detail along the ridges and separation in the shadows.
 The strips show a continuous gradient and 16 gray steps.</p></header><main>]])
-local labels={"Two tones · error diffusion","16 tones · error diffusion","Two tones · 8 × 8 matrix","Continuous grayscale"}
+local labels={"Two tones · 8 × 8 matrix","Two tones · error diffusion","16 tones · error diffusion","Continuous grayscale"}
 for i,opt in ipairs(options) do
     local img=processor.apply(data,w,h,opt[1])
     print('<figure><canvas width="384" height="288" data-img="'..mime.b64(img)..'"></canvas>')
