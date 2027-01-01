@@ -63,6 +63,7 @@ require("protichhobi/image/processor").decode=function(bytes,w,h)
     return bytes:sub(3):rep(w*h)
 end
 local plugin = dofile("main.lua"):new{ui={menu={registerToMainMenu=function() end}}}
+plugin.path = "."
 local menu = {}
 plugin:addToMainMenu(menu)
 local sorter = require("ui/menusorter")
@@ -122,6 +123,9 @@ press("Natural")
 assert(plugin.cfg.image_style=="natural")
 gesture("tap",50)
 press("Settings")
+local version = assert(io.open("VERSION","r"))
+assert(popup.title=="Album settings  ·  v"..version:read("*l"))
+version:close()
 press("Photos ·")
 press("5")
 assert(plugin.cfg.photo_count==5)

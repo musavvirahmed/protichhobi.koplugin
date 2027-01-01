@@ -219,7 +219,9 @@ function Plugin:settings()
         end}
     end
     rows[#rows+1] = {"Back",function() self:controls() end,bold=true}
-    dialog("Album settings",rows)
+    local version = Cache.read(self.path.."/VERSION")
+    local suffix = version and version:match("^%s*([%w%.%-]+)%s*$")
+    dialog("Album settings"..(suffix and "  ·  v"..suffix or ""),rows)
 end
 
 function Plugin:publish(m)

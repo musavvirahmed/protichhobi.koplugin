@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0
+
+- First regular release for Paperwhite 4 with KOReader 2026.07.02.
+- The Album settings heading now displays the installed version from the bundled VERSION file.
+- Keeps the alpha 2 gallery, settings and offline cache format. Multi-page album retrieval remains fixture-tested only.
+
 ## 0.1.0-alpha.2
 
 - Enter only the case-sensitive code after `photos.app.goo.gl/`. Full links still work.

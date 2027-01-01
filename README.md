@@ -2,9 +2,9 @@
 
 Protichhobi turns a shared Google Photos album into a fullscreen, tap-controlled gallery in KOReader. Choose five or ten photographs, sync once over Wi-Fi and browse offline. All processing happens on the reader.
 
-**Alpha for Kindle Paperwhite 4 and KOReader 2026.07.02.** Tested on the desktop against KOReader v2026.07.2 sources. Offline browsing was confirmed on a Paperwhite 4 in alpha 1. The updated menu awaits device testing.
+**v0.1.0 for Kindle Paperwhite 4 and KOReader 2026.07.02.** Tested on the desktop against KOReader v2026.07.2 sources. Offline browsing and the four-style preview grid were confirmed on a Paperwhite 4 during alpha testing. Tap the center of a photo and open **Settings** to see the installed version.
 
-[Download the alpha](https://github.com/musavvirahmed/protichhobi.koplugin/releases/tag/v0.1.0-alpha.2) · [Installation](docs/installation.md) · [Troubleshooting](docs/troubleshooting.md)
+[Download v0.1.0](https://github.com/musavvirahmed/protichhobi.koplugin/releases/tag/v0.1.0) · [Installation](docs/installation.md) · [Troubleshooting](docs/troubleshooting.md)
 
 ## First gallery
 
@@ -28,7 +28,7 @@ The Google Photos [Library API no longer supports shared albums](https://develop
 
 The plugin checks the listing against the album count, downloads only selected renditions and builds a replacement gallery in separate slots. It publishes the new manifest after processing succeeds. An incomplete listing or failed download leaves the prior gallery in place. A recognized empty album prompts for confirmation. Removing a photo from Google takes effect on the next successful sync. If Google changes a photo without changing its revision metadata, clear the local cache and sync again.
 
-The default sync is manual. Automatic sync runs only when opening an existing gallery with Wi-Fi connected. Daily mode checks for 24 hours since the last success. There is no background polling. Large albums are limited to 100 pages and 20,000 items. Multi-page retrieval has been tested with fixtures only. Use a photo-only album for this alpha.
+The default sync is manual. Automatic sync runs only when opening an existing gallery with Wi-Fi connected. Daily mode checks for 24 hours since the last success. There is no background polling. Large albums are limited to 100 pages and 20,000 items. Multi-page retrieval has been tested with fixtures only. Use a photo-only album for this release.
 
 ## Privacy and storage
 
