@@ -1,14 +1,14 @@
 # Install on a Kindle Paperwhite 4
 
 1. Exit KOReader. Connect the Kindle over USB.
-2. Download **protichhobi-v0.1.1.zip** from the [release assets](https://github.com/musavvirahmed/protichhobi.koplugin/releases/tag/v0.1.1). GitHub's automatic source archives have a different folder layout.
+2. Download **protichhobi-v0.2.0.zip** from the [release assets](https://github.com/musavvirahmed/protichhobi.koplugin/releases/tag/v0.2.0). GitHub's automatic source archives have a different folder layout.
 3. Extract the ZIP and copy the **protichhobi.koplugin** folder into the existing **koreader/plugins** directory. Verify that `koreader/plugins/protichhobi.koplugin/main.lua` exists.
 4. Optionally add the settings file below. Eject the Kindle and start KOReader.
 5. In the top menu, tap the tools icon and choose **Protichhobi**. If prompted, type just the case-sensitive code after `photos.app.goo.gl/` or paste your full share URL and save. Tap **Sync now** with Wi-Fi enabled.
 
-## Upgrading from v0.1.0 or either alpha
+## Upgrading from the 0.1 series
 
-Replace only the plugin folder and restart KOReader. Tap the center of a photo and open **Settings**. The heading should read **Album settings · v0.1.1**. Your saved album, offline cache and style are preserved. Tap the center to compare four crops of the current photo. The active style has a dark caption. Select a preview to apply it to the gallery. Use **Settings** for album, sync and storage controls.
+Replace only the plugin folder and restart KOReader. Tap the center of a photo and open **Settings**. The heading should read **Album settings · v0.2.0**. Your saved album, offline cache and style are preserved. Tap the center to compare four crops of the current photo. The active style has a dark caption. Select a preview to apply it to the gallery. Use **Settings** for album, sync and storage controls.
 
 ## USB configuration
 

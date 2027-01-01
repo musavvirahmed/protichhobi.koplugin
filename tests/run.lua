@@ -63,6 +63,29 @@ test("cursor pagination and count verification",function()
     assert(#items==2 and items[2].id=="b")
 end)
 
+test("interrupted pagination never returns a partial gallery",function()
+    local function fetch(_,body)
+        if body then return "incomplete response" end
+        return fixture.html({"a"},2,"next"),fixture.link
+    end
+    assert(not pcall(Photos.list,fixture.link,fetch))
+end)
+
+test("only photos enter a mixed gallery and video-only sync fails safely",function()
+    local function list(ids)
+        local html=fixture.html(ids)
+        local row=fixture.rows({"a"})[1]
+        local encoded=json.encode(row)
+        local pos=assert(html:find(encoded,1,true))
+        row[#row+1]={["76647426"]={1}}
+        html=html:sub(1,pos-1)..json.encode(row)..html:sub(pos+#encoded)
+        return Photos.list(fixture.link,function() return html,fixture.link end)
+    end
+    local items=list({"a","b"})
+    assert(#items==1 and items[1].id=="b")
+    assert(not pcall(list,{"a"}))
+end)
+
 test("selection, ties, limits and discovery history",function()
     for _,opt in ipairs(Config.options.selection) do
         local items = Photos.list(fixture.link,function()

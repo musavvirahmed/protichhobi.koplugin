@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Adds a five-minute device test and separate GitHub forms for compatibility reports, bugs and suggestions.
+- Includes the AGPL v3 license and third-party notices in the installation ZIP.
+- Adds tests for interrupted pagination and mixed media. The gallery and offline cache format are unchanged from 0.1.1.
+
 ## 0.1.1
 
 - KOReader's opposite-corner tap and diagonal swipe can now capture a fullscreen photo without opening the gallery controls.
